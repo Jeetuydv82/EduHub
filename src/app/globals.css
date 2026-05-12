@@ -1,0 +1,181 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 99%;
+    --foreground: 220 13% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 13% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 13% 13%;
+    --primary: 213 94% 26%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 210 17% 95%;
+    --secondary-foreground: 220 13% 20%;
+    --muted: 210 17% 95%;
+    --muted-foreground: 215 13% 48%;
+    --accent: 36 96% 52%;
+    --accent-foreground: 220 13% 13%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 214 20% 91%;
+    --input: 214 20% 91%;
+    --ring: 213 94% 26%;
+    --radius: 0.5rem;
+
+    --ink: 220 13% 13%;
+    --paper: 0 0% 99%;
+    --rule: 214 20% 88%;
+    --highlight: 36 96% 52%;
+    --success: 142 71% 29%;
+    --tag-bg: 210 17% 93%;
+    --tag-fg: 213 60% 30%;
+  }
+
+  .dark {
+    --background: 220 17% 9%;
+    --foreground: 210 20% 92%;
+    --card: 220 17% 12%;
+    --card-foreground: 210 20% 92%;
+    --popover: 220 17% 12%;
+    --popover-foreground: 210 20% 92%;
+    --primary: 213 80% 60%;
+    --primary-foreground: 220 17% 9%;
+    --secondary: 220 13% 18%;
+    --secondary-foreground: 210 20% 92%;
+    --muted: 220 13% 18%;
+    --muted-foreground: 215 13% 58%;
+    --accent: 36 96% 58%;
+    --accent-foreground: 220 17% 9%;
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 13% 20%;
+    --input: 220 13% 20%;
+    --ring: 213 80% 60%;
+
+    --ink: 210 20% 92%;
+    --paper: 220 17% 9%;
+    --rule: 220 13% 22%;
+    --highlight: 36 96% 58%;
+    --success: 142 71% 45%;
+    --tag-bg: 220 13% 18%;
+    --tag-fg: 213 60% 65%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-ui antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display tracking-tight;
+  }
+
+  .article-body {
+    @apply font-body;
+  }
+}
+
+@layer components {
+  .container-narrow {
+    @apply mx-auto max-w-4xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .container-wide {
+    @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .editorial-rule {
+    @apply border-t border-rule;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent;
+  }
+
+  .card-hover {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-lg;
+  }
+
+  .content-gate-gradient {
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      hsl(var(--background) / 0.3) 30%,
+      hsl(var(--background) / 0.85) 60%,
+      hsl(var(--background)) 100%
+    );
+  }
+
+  .animate-stagger > * {
+    @apply opacity-0 animate-fade-in;
+  }
+
+  .animate-stagger > *:nth-child(1) { animation-delay: 0ms; }
+  .animate-stagger > *:nth-child(2) { animation-delay: 80ms; }
+  .animate-stagger > *:nth-child(3) { animation-delay: 160ms; }
+  .animate-stagger > *:nth-child(4) { animation-delay: 240ms; }
+  .animate-stagger > *:nth-child(5) { animation-delay: 320ms; }
+  .animate-stagger > *:nth-child(6) { animation-delay: 400ms; }
+
+  .skeleton {
+    @apply animate-pulse rounded bg-muted;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* Tiptap editor styles */
+.ProseMirror {
+  @apply min-h-[400px] outline-none font-body text-foreground;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  @apply text-muted-foreground pointer-events-none float-left h-0;
+  content: attr(data-placeholder);
+}
+
+.ProseMirror:focus {
+  outline: none;
+}
+
+.ProseMirror img {
+  @apply rounded-lg max-w-full h-auto;
+}
+
+.ProseMirror img.ProseMirror-selectednode {
+  @apply ring-2 ring-primary;
+}
