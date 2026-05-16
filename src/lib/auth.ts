@@ -5,12 +5,11 @@ import GoogleProvider from "next-auth/providers/google";
 import GitHubProvider from "next-auth/providers/github";
 import EmailProvider from "next-auth/providers/email";
 import { prisma } from "@/lib/prisma";
-import type { Role } from "@prisma/client";
 
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma) as Adapter,
   session: {
-    strategy: "database",
+    strategy: "jwt",
     maxAge: 30 * 24 * 60 * 60,
     updateAge: 24 * 60 * 60,
   },
@@ -52,20 +51,22 @@ export const authOptions: NextAuthOptions = {
       }
       return true;
     },
-    async session({ session, user }) {
-      const dbUser = await prisma.user.findUnique({
-        where: { id: user.id },
-        select: { id: true, role: true, name: true, email: true, image: true },
-      });
-
-      if (dbUser && session.user) {
-        session.user.id = dbUser.id;
-        session.user.role = dbUser.role;
-        session.user.name = dbUser.name;
-        session.user.email = dbUser.email;
-        session.user.image = dbUser.image;
+    async jwt({ token, user }) {
+      if (user) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: user.id },
+          select: { id: true, role: true },
+        });
+        token.id = dbUser?.id || user.id;
+        token.role = dbUser?.role || "USER";
       }
-
+      return token;
+    },
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.id = token.id as string;
+        session.user.role = token.role as string;
+      }
       return session;
     },
   },
@@ -81,7 +82,7 @@ export const authOptions: NextAuthOptions = {
   },
 };
 
-export function isAdmin(role: Role | undefined): boolean {
+export function isAdmin(role: string | undefined): boolean {
   return role === "ADMIN";
 }
 

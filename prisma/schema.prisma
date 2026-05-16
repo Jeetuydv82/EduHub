@@ -1,31 +1,10 @@
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["postgresqlExtensions"]
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider   = "postgresql"
-  url        = env("DATABASE_URL")
-  directUrl  = env("DIRECT_URL")
-  extensions = [pgvector(map: "vector", schema: "extensions")]
-}
-
-enum Role {
-  USER
-  ADMIN
-}
-
-enum PostStatus {
-  DRAFT
-  PUBLISHED
-  ARCHIVED
-}
-
-enum ContentType {
-  POST
-  JOB
-  PROGRAM
-  OPPORTUNITY
+  provider = "sqlite"
+  url      = "file:./dev.db"
 }
 
 model User {
@@ -34,7 +13,7 @@ model User {
   email         String    @unique
   emailVerified DateTime?
   image         String?
-  role          Role      @default(USER)
+  role          String    @default("USER")
   bio           String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -54,12 +33,12 @@ model Account {
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -104,9 +83,9 @@ model Post {
   title       String
   slug        String     @unique
   excerpt     String
-  content     String     @db.Text
+  content     String
   coverImage  String?
-  status      PostStatus @default(DRAFT)
+  status      String     @default("DRAFT")
   featured    Boolean    @default(false)
   viewCount   Int        @default(0)
   readingTime Int        @default(0)
@@ -121,15 +100,6 @@ model Post {
   favorites Favorite[]
   pins      Pin[]
   views     PostView[]
-  embedding PostEmbedding?
-}
-
-model PostEmbedding {
-  id        String                          @id @default(cuid())
-  postId    String                          @unique
-  post      Post                            @relation(fields: [postId], references: [id], onDelete: Cascade)
-  vector    Unsupported("vector(768)")?
-  updatedAt DateTime                        @updatedAt
 }
 
 model Tag {
@@ -155,10 +125,10 @@ model Job {
   company     String
   location    String
   type        String
-  description String     @db.Text
+  description String
   applyUrl    String
   deadline    DateTime?
-  status      PostStatus @default(DRAFT)
+  status      String     @default("DRAFT")
   viewCount   Int        @default(0)
   publishedAt DateTime?
   createdAt   DateTime   @default(now())
@@ -175,11 +145,11 @@ model StudyProgram {
   institution String
   level       String
   duration    String
-  description String     @db.Text
+  description String
   applyUrl    String
   deadline    DateTime?
   scholarship Boolean    @default(false)
-  status      PostStatus @default(DRAFT)
+  status      String     @default("DRAFT")
   viewCount   Int        @default(0)
   publishedAt DateTime?
   createdAt   DateTime   @default(now())
@@ -195,10 +165,10 @@ model Opportunity {
   slug        String     @unique
   organizer   String
   type        String
-  description String     @db.Text
+  description String
   applyUrl    String
   deadline    DateTime?
-  status      PostStatus @default(DRAFT)
+  status      String     @default("DRAFT")
   viewCount   Int        @default(0)
   publishedAt DateTime?
   createdAt   DateTime   @default(now())
@@ -255,3 +225,5 @@ model PostView {
 
   @@index([postId])
 }
+
+

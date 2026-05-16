@@ -1,10 +1,14 @@
 import { embeddingModel } from "@/lib/gemini";
 import { prisma } from "@/lib/prisma";
-import type { Post } from "@prisma/client";
 
 export async function generateEmbedding(text: string): Promise<number[]> {
-  const result = await embeddingModel.embedContent(text);
-  return result.embedding.values;
+  try {
+    const result = await embeddingModel.embedContent(text);
+    return result.embedding.values;
+  } catch (error) {
+    console.warn("Failed to generate embedding (Gemini API key missing?):", error);
+    return new Array(768).fill(0);
+  }
 }
 
 export async function findSimilarPosts(
@@ -19,42 +23,17 @@ export async function findSimilarPosts(
     similarity: number;
   }>
 > {
-  const vectorString = `[${vector.join(",")}]`;
-
-  const results = await prisma.$queryRaw<
-    Array<{
-      id: string;
-      title: string;
-      excerpt: string;
-      slug: string;
-      similarity: number;
-    }>
-  >`
-    SELECT p.id, p.title, p.excerpt, p.slug,
-           1 - (pe.vector <=> ${vectorString}::vector) AS similarity
-    FROM "PostEmbedding" pe
-    JOIN "Post" p ON p.id = pe."postId"
-    WHERE p.status = 'PUBLISHED'
-      AND pe.vector IS NOT NULL
-    ORDER BY pe.vector <=> ${vectorString}::vector
-    LIMIT ${limit}
-  `;
-
-  return results;
+  // SQLite doesn't support vector operators. Returning empty array for now.
+  console.info("Vector search is disabled in SQLite mode.");
+  return [];
 }
 
 export async function upsertPostEmbedding(
   postId: string,
   vector: number[]
 ): Promise<void> {
-  const vectorString = `[${vector.join(",")}]`;
-
-  await prisma.$executeRaw`
-    INSERT INTO "PostEmbedding" (id, "postId", vector, "updatedAt")
-    VALUES (gen_random_uuid(), ${postId}, ${vectorString}::vector, NOW())
-    ON CONFLICT ("postId")
-    DO UPDATE SET vector = ${vectorString}::vector, "updatedAt" = NOW()
-  `;
+  // PostEmbedding model was removed for SQLite compatibility.
+  console.info("Post embedding upsert skipped in SQLite mode.");
 }
 
 export function stripHtmlTags(html: string): string {
